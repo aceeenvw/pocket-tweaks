@@ -13,6 +13,7 @@ export const CROP_PRESETS = Object.freeze([
 ]);
 
 const DEFAULT_SETTINGS = Object.freeze({
+    failureSound: true,
     compareCards: true,
     greetings: true,
     oocInject: true,
@@ -58,6 +59,8 @@ export const SCOPE_TOKEN = btoa(JSON.stringify({ a: SEED.id, v: VERSION, h: fnv1
 
 const I18N = Object.freeze({
     en: {
+        'settings.failureSound': 'Generation error sound',
+        'settings.failureSoundDesc': 'Play a soft chime when a chat reply, draft upgrade, or inline image fails.',
         'settings.compare': 'Preview card replacements',
         'settings.compareDesc': 'Compare character text before replacing a card from PNG or JSON.',
         'compare.heading': 'Review card replacement',
@@ -147,6 +150,8 @@ const I18N = Object.freeze({
         'dock.jump': 'Jump to bottom',
     },
     ru: {
+        'settings.failureSound': 'Звук ошибки генерации',
+        'settings.failureSoundDesc': 'Тихий сигнал при ошибке генерации ответа, улучшения черновика или создания изображения в чате.',
         'settings.compare': 'Сравнение перед заменой карты',
         'settings.compareDesc': 'Сравнивать текст персонажа перед заменой карты из PNG или JSON.',
         'compare.heading': 'Сравнение перед заменой',
@@ -287,6 +292,7 @@ export function getSettings() {
             : DEFAULT_SETTINGS.dockShy;
     }
     s.promptMaximize = s.promptMaximize !== false;
+    s.failureSound = s.failureSound !== false;
     s.promptActions = s.promptActions !== false;
     s.greetings = s.greetings !== false;
     s.compareCards = s.compareCards !== false;

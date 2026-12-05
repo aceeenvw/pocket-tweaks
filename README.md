@@ -4,6 +4,8 @@ Compact UI and chat workflow tweaks for SillyTavern. Every feature can be toggle
 
 ## Features
 
+- **Generation error sound** — A quiet two-note chime for chat reply failures on hosts that emit `st:chat-reply-failed`. Draft Upgrader and Inline Image Generation can each report their own failures when installed. Toggle the chime under **Chat & Floating Dock**.
+
 - **Prompt row actions** — Duplicate a custom prompt below the original and edit the disabled copy, or delete it from this preset after confirmation. On mobile, open **⋯** for these actions and **Remove from this order**. Toggle under **Editors**.
 
 - **Optional editor integrations** — Choose a persona for a new solo chat with Quick Persona Pro. With a compatible Code Mirror Pro, search alternate greetings and open the matching passage.

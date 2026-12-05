@@ -16,6 +16,7 @@ import { cleanupGreetings, syncGreetings } from './modules/greetings.js';
 import { cleanupCompare, syncCompare } from './modules/card-compare.js';
 import { cleanupMessageControls, syncMessageControls } from './modules/message-controls.js';
 import { bindAvatarCrop, cleanupAvatarCrop, syncAvatarCropUI } from './modules/avatar-crop.js';
+import { syncFailureSound, cleanupFailureSound } from './modules/failure-sound.js';
 import {
     bindDockRuntimeEvents,
     cleanupFloatingDock,
@@ -30,6 +31,7 @@ const EXTENSION_NAME = (() => {
 })();
 
 const TOGGLE_BINDINGS = Object.freeze([
+    ['pt_failure_sound', 'failureSound', syncFailureSound],
     ['pt_compare', 'compareCards', syncCompare],
     ['pt_greetings', 'greetings', syncGreetings],
     ['pt_ooc_inject', 'oocInject', syncFloatingDock],
@@ -189,6 +191,7 @@ function bindAppEvents() {
 
     add('APP_READY', () => startSyncLoop());
     add('SETTINGS_UPDATED', () => {
+        syncFailureSound();
         syncCompare();
         syncMessageControls();
         syncGreetings();
@@ -204,6 +207,7 @@ function bindAppEvents() {
 async function syncAll() {
     if (!active) return true;
     const appReady = bindAppEvents();
+    syncFailureSound();
     syncCompare();
     syncMessageControls();
     const cropBound = bindAvatarCrop();
@@ -244,6 +248,7 @@ export function cleanup() {
     while (appDisposers.length) appDisposers.pop()();
 
     cleanupFloatingDock();
+    cleanupFailureSound();
     cleanupGreetings();
     cleanupCompare();
     cleanupMessageControls();
