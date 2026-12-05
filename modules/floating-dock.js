@@ -51,7 +51,6 @@ let watchedMesEl = null;
 let rafId = 0;
 let actionsDirty = false;
 
-let availabilityBlocked = false;
 let actionsOffset = 0;
 let fabNormPos = null;
 let panelGeom = null;
@@ -108,13 +107,6 @@ function saveMetadataNow(ctx = getContext()) {
     }
 }
 
-function imagePromptModelActive(ctx = getContext()) {
-    const enabled = ctx?.extensionSettings?.inline_image_gen?.promptModel?.enabled === true;
-    if (!enabled || ctx?.mainApi !== 'openai' || !hasActiveChat(ctx)) return false;
-    const btn = document.getElementById('iig_pm_guidance_button');
-    return Boolean(btn && !btn.classList.contains('iig-pm-guidance-hidden'));
-}
-
 function clearPromptInjection(ctx = getContext()) {
     if (typeof ctx?.setExtensionPrompt !== 'function') return;
     try {
@@ -130,7 +122,7 @@ function applyOocInjection(state = readOocState(), ctx = getContext()) {
         clearPromptInjection(ctx);
         return;
     }
-    const content = state.enabled && state.text.trim() && !availabilityBlocked ? state.text : '';
+    const content = state.enabled && state.text.trim() ? state.text : '';
     try {
         ctx.setExtensionPrompt(PROMPT_KEY, content, 1, state.depth, false, 1);
     } catch (err) {
@@ -598,28 +590,24 @@ function refreshOocUi(state = readOocState()) {
     const hasChat = hasActiveChat();
 
     if (ui.oocEnabled.checked !== state.enabled) ui.oocEnabled.checked = state.enabled;
-    ui.oocEnabled.disabled = !hasChat || availabilityBlocked;
+    ui.oocEnabled.disabled = !hasChat;
     if (ui.oocTextarea.value !== state.text) ui.oocTextarea.value = state.text;
     ui.oocTextarea.disabled = !hasChat;
     if (ui.oocDepth.value !== String(state.depth)) ui.oocDepth.value = String(state.depth);
     ui.oocDepth.disabled = !hasChat;
 
-    const oocLive = s.oocInject && hasChat && state.enabled && Boolean(state.text.trim()) && !availabilityBlocked;
+    const oocLive = s.oocInject && hasChat && state.enabled && Boolean(state.text.trim());
     ui.fab.classList.toggle('is-active', oocLive);
-    ui.fab.classList.toggle('is-blocked', s.oocInject && availabilityBlocked);
     ui.oocStatus.classList.toggle('is-active', oocLive);
 
-    if (availabilityBlocked) ui.oocStatus.textContent = t('dock.oocBlocked');
-    else if (!hasChat) ui.oocStatus.textContent = t('dock.oocNoChat');
+    if (!hasChat) ui.oocStatus.textContent = t('dock.oocNoChat');
     else if (!state.enabled) ui.oocStatus.textContent = t('dock.oocOff');
     else if (!state.text.trim()) ui.oocStatus.textContent = t('dock.oocEmpty');
     else ui.oocStatus.textContent = t('dock.oocActive');
 }
 
-function reconcileOocAvailability() {
+function reconcileOoc() {
     const ctx = getContext();
-    const s = getSettings();
-    availabilityBlocked = s.oocInject && imagePromptModelActive(ctx);
     const state = readOocState(ctx);
     refreshOocUi(state);
     applyOocInjection(state, ctx);
@@ -744,7 +732,7 @@ function setDockOpen(open, restoreFocus = false) {
 
     if (nextOpen) {
         syncDockStructure();
-        reconcileOocAvailability();
+        reconcileOoc();
         renderMessageActions();
         clampPanelToViewport();
         ui.closeBtn?.focus({ preventScroll: true });
@@ -1058,10 +1046,7 @@ function bindDockDomEvents() {
     }, { signal: sig });
 
     ui.oocEnabled.addEventListener('change', () => {
-        const requested = ui.oocEnabled.checked;
-        reconcileOocAvailability();
-        if (availabilityBlocked) return;
-        updateOocStatePatch({ enabled: requested });
+        updateOocStatePatch({ enabled: ui.oocEnabled.checked });
         saveMetadataNow();
     }, { signal: sig });
 
@@ -1076,12 +1061,6 @@ function bindDockDomEvents() {
     ui.targetSelect.addEventListener('change', () => {
         actionsOffset = ui.targetSelect.value === '1' ? 1 : 0;
         renderMessageActions();
-    }, { signal: sig });
-
-    document.addEventListener('change', (e) => {
-        if (e.target instanceof Element && e.target.id === 'iig_pm_enabled') {
-            queueMicrotask(() => { if (running) reconcileOocAvailability(); });
-        }
     }, { signal: sig });
 
     document.addEventListener('keydown', (e) => {
@@ -1120,13 +1099,12 @@ export function bindDockRuntimeEvents() {
         actionsOffset = 0;
         activeGesture?.abort();
         activeGesture = null;
-        reconcileOocAvailability();
+        reconcileOoc();
         scheduleDockUpdate();
     });
     add('GENERATION_AFTER_COMMANDS', (_type, _opts, dryRun) => {
-        if (!dryRun) reconcileOocAvailability();
+        if (!dryRun) reconcileOoc();
     });
-    add('MAIN_API_CHANGED', () => reconcileOocAvailability());
 
     for (const key of [
         'APP_READY',
@@ -1150,7 +1128,7 @@ export function bindDockRuntimeEvents() {
 export function syncFloatingDock() {
     if (!running) return false;
     syncDockStructure();
-    reconcileOocAvailability();
+    reconcileOoc();
     updateDockLayout();
     return true;
 }
@@ -1231,6 +1209,5 @@ export function cleanupFloatingDock() {
     for (const k of Object.keys(ui)) delete ui[k];
     chatEl = null;
     lastMesEl = null;
-    availabilityBlocked = false;
     actionsOffset = 0;
 }

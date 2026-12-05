@@ -501,10 +501,6 @@
         drop-shadow(0 0 6px color-mix(in srgb, var(--pt-accent) 48%, transparent));
 }
 
-#pt_dock_fab[data-pt-scope].is-blocked .pt_fab_glyph {
-    opacity: 0.36;
-}
-
 #pt_dock_fab[data-pt-scope].is-shy {
     opacity: 0.08;
 }
