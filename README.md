@@ -10,6 +10,10 @@ Compact UI and chat workflow tweaks for SillyTavern. Every feature can be toggle
 
 - **Optional editor integrations** — Choose a persona for a new solo chat with Quick Persona Pro. With a compatible Code Mirror Pro, search alternate greetings and open the matching passage.
 
+- **Clean character delete** — Deleting a character no longer brings it back when you delete its lorebook afterwards. The delete confirmation can also delete the character’s own lorebooks (unchecked by default); lorebooks used by another character, a persona, the global list or any chat are kept. Toggle the lorebook options under **Editors**.
+
+- **Lorebook links** — See which lorebooks aren’t linked to any character, persona, the global list or chat (Memory Books included, when installed). **Link to World Info** gets a cleaner look with shorter text and groups both lists into *Linked* and *Not linked*, and a button in the World Info toolbar (and in My Lorebook Manager, when installed) opens a searchable list of every lorebook, with linked ones grouped under dividers (characters first, then chats, personas, Memory Books, global) and badges showing who uses each; tap one to open it, or delete all unlinked ones at once after a confirmation. Toggle under **Editors**.
+
 - **Replacement preview** — Review changed character text and greetings before replacing a card with a local PNG or JSON file.
 
 - **Alternate Greetings** — Choose an opening when starting a character chat, swap it with First Message in the editor, or name, duplicate, and reorder alternates. Names travel with JSON and PNG cards.

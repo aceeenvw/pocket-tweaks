@@ -2,11 +2,11 @@
 
 import {
     CROP_PRESETS,
-    SCOPE_TOKEN,
     getContext,
     getSettings,
     saveSettings,
     t,
+    themePopup,
     warn,
 } from './core.js';
 
@@ -103,18 +103,6 @@ function rasterizeImageBlob(blob, maxDim, region = null) {
     });
 }
 
-function stylePopupDialog(dlg, extraClass = '') {
-    if (!dlg) return;
-    dlg.classList.add('pt-themed-popup');
-    if (extraClass) dlg.classList.add(extraClass);
-    dlg.dataset.ptScope = SCOPE_TOKEN;
-    dlg.addEventListener('keydown', (e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.closest('button')) {
-            e.stopPropagation();
-        }
-    });
-}
-
 async function cropAvatarBlob(sourceBlob) {
     const previewDataUrl = await withDecodedImage(sourceBlob, (img) => {
         const scale = Math.min(1, CROP_PREVIEW_DIM / Math.max(img.naturalWidth, img.naturalHeight));
@@ -140,14 +128,14 @@ async function cropAvatarBlob(sourceBlob) {
     const defaultPreset = CROP_PRESETS.find((p) => p.id === settings.lastCropRatio) || CROP_PRESETS[2];
 
     const shell = document.createElement('div');
-    shell.className = 'pt_crop_shell';
+    shell.className = 'pt_popup_shell';
     const head = document.createElement('div');
-    head.className = 'pt_crop_head';
+    head.className = 'pt_popup_head';
     const titleEl = document.createElement('h3');
-    titleEl.className = 'pt_crop_title';
+    titleEl.className = 'pt_popup_title';
     titleEl.textContent = t('crop.title');
     const hintEl = document.createElement('p');
-    hintEl.className = 'pt_crop_hint';
+    hintEl.className = 'pt_popup_hint';
     hintEl.textContent = t('crop.hint');
     head.append(titleEl, hintEl);
 
@@ -155,13 +143,13 @@ async function cropAvatarBlob(sourceBlob) {
     stage.className = 'pt_crop_stage';
 
     const ratioBar = document.createElement('div');
-    ratioBar.className = 'pt_crop_ratios';
+    ratioBar.className = 'pt_chips';
     ratioBar.setAttribute('role', 'group');
     ratioBar.setAttribute('aria-label', t('crop.aspectLabel'));
     const ratioButtons = CROP_PRESETS.map((preset) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'pt_crop_ratio interactable';
+        btn.className = 'pt_chip interactable';
         btn.dataset.cropPreset = preset.id;
         const isDefault = preset.id === defaultPreset.id;
         btn.classList.toggle('is-active', isDefault);
@@ -179,7 +167,7 @@ async function cropAvatarBlob(sourceBlob) {
         okButton: t('crop.apply'),
         cancelButton: t('crop.cancel'),
     });
-    stylePopupDialog(popup.dlg, 'pt-crop-popup');
+    themePopup(popup.dlg, 'pt-crop-popup');
     popup.dlg.setAttribute('aria-label', t('crop.title'));
     stage.appendChild(popup.cropWrap);
 

@@ -1,4 +1,4 @@
-import { getContext, getSettings, SCOPE_TOKEN, t } from './core.js';
+import { getContext, getSettings, node, t, themePopup } from './core.js';
 
 const MB = 1024 * 1024;
 let controller, replay;
@@ -54,12 +54,6 @@ function changes(before, after) {
     return rows.sort((a, b) => Number(b.loss) - Number(a.loss));
 }
 
-function node(tag, text) {
-    const el = document.createElement(tag);
-    el.textContent = text;
-    return el;
-}
-
 function showRows(root, rows) {
     if (!rows.length) root.append(node('p', t('compare.same')));
     const labels = t('compare.fields').split('|');
@@ -110,7 +104,7 @@ async function onFile(event) {
     try {
         if (!current()) return;
         const p = new ctx.Popup(root, ctx.POPUP_TYPE.CONFIRM, null, { okButton: t('compare.replace'), cancelButton: ctx.translate('Cancel'), defaultResult: ctx.POPUP_RESULT.NEGATIVE });
-        p.dlg.classList.add('pt-themed-popup', 'pt_compare_popup'); p.dlg.dataset.ptScope = SCOPE_TOKEN;
+        themePopup(p.dlg, 'pt_compare_popup');
         if (await p.show() !== ctx.POPUP_RESULT.AFFIRMATIVE || !current()) return;
         replay = new Event('change', { bubbles: true });
         input.dispatchEvent(replay);

@@ -15,6 +15,8 @@ export const CROP_PRESETS = Object.freeze([
 const DEFAULT_SETTINGS = Object.freeze({
     failureSound: true,
     compareCards: true,
+    cleanDelete: true,
+    loreLinks: true,
     greetings: true,
     oocInject: true,
     chatControls: true,
@@ -57,12 +59,46 @@ const SETTINGS_KEY = `${SEED.id}_pocket_tweaks`;
 const STORAGE_PREFIX = `${SEED.id}:pt`;
 export const SCOPE_TOKEN = btoa(JSON.stringify({ a: SEED.id, v: VERSION, h: fnv1a('pocket-tweaks') }));
 
+export function node(tag, text = '', className = '') {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (className) el.className = className;
+    return el;
+}
+
+export function themePopup(dlg, extraClass) {
+    dlg.classList.add('pt-themed-popup', extraClass);
+    dlg.dataset.ptScope = SCOPE_TOKEN;
+    // Enter or Space on an inner button must not complete the popup.
+    dlg.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.closest('button')) e.stopPropagation();
+    });
+}
+
 const I18N = Object.freeze({
     en: {
         'settings.failureSound': 'Generation error sound',
         'settings.failureSoundDesc': 'Play a soft chime when a chat reply, draft upgrade, or inline image fails.',
         'settings.compare': 'Preview card replacements',
         'settings.compareDesc': 'Compare character text before replacing a card from PNG or JSON.',
+        'settings.cleanDelete': 'Clean character delete',
+        'settings.loreLinks': 'Lorebook links',
+        'settings.loreLinksDesc': 'Show which lorebooks aren’t linked to anyone, in the World Info panel and Link to World Info.',
+        'links.button': 'Lorebook links: see who uses each lorebook', 'links.free': 'Not linked', 'links.used': 'Linked',
+        'links.search': 'Search lorebooks', 'links.none': 'Nothing here.', 'links.noMatch': 'No lorebooks match.',
+        'links.persona': 'persona {name}', 'links.global': 'global', 'links.chat': 'chat with {name}',
+        'links.deleted': '{name} (deleted character)', 'links.memory': '{name} · Memory Books', 'links.failed': 'Chats couldn’t be checked.',
+        'links.note': 'Counts characters, personas, global lorebooks, chat lorebooks and Memory Books.',
+        'links.kinds': 'Characters|Chats|Personas|Memory Books|Global', 'links.deleteAll': 'Delete all', 'links.delete': 'Delete',
+        'links.deleteTitle': 'Delete unlinked lorebooks', 'links.deleteConfirm': 'Delete these lorebooks ({count})? This can’t be undone.',
+        'links.removed': 'Lorebooks deleted: {count}.', 'links.removeFailed': 'Couldn’t delete: {names}',
+        'world.title': 'Lorebooks for {name}', 'world.primary': 'Main lorebook', 'world.extra': 'Extra lorebooks',
+        'world.primaryHint': 'Exported with the card.',
+        'world.primaryMore': 'Bound to this character as its own lorebook. Its entries are used together with the global lorebooks when replies are generated.',
+        'world.extraHint': 'Optional. Not included when the card is exported.',
+        'settings.cleanDeleteDesc': 'Offer to delete a character’s lorebooks in its delete confirmation.',
+        'cleanDelete.book': 'Also delete lorebook “{name}”', 'cleanDelete.shared': 'Lorebook “{name}” is kept, also used by: {users}',
+        'cleanDelete.done': 'Deleted lorebook “{name}”.', 'cleanDelete.failed': 'Could not delete lorebook “{name}”.',
         'compare.heading': 'Review card replacement',
         'compare.fields': 'Name|Description|Personality|Scenario|First Message|Example dialogue|System prompt|Post-history instructions|Creator notes|Alternate greetings',
         'compare.scope': 'Text fields and greeting bodies only. Images, lorebooks and metadata are not compared.',
@@ -153,6 +189,24 @@ const I18N = Object.freeze({
         'settings.failureSoundDesc': 'Тихий сигнал при ошибке генерации ответа, улучшения черновика или создания изображения в чате.',
         'settings.compare': 'Сравнение перед заменой карты',
         'settings.compareDesc': 'Сравнивать текст персонажа перед заменой карты из PNG или JSON.',
+        'settings.cleanDelete': 'Чистое удаление персонажа',
+        'settings.loreLinks': 'Связи лорбуков',
+        'settings.loreLinksDesc': 'Показывать лорбуки, не связанные ни с кем, в панели World Info и в окне привязки.',
+        'links.button': 'Связи лорбуков: кто использует каждый лорбук', 'links.free': 'Не связаны', 'links.used': 'Связаны',
+        'links.search': 'Поиск лорбуков', 'links.none': 'Здесь пусто.', 'links.noMatch': 'Ничего не найдено.',
+        'links.persona': 'персона {name}', 'links.global': 'глобально', 'links.chat': 'чат: {name}',
+        'links.deleted': '{name} (удалённый персонаж)', 'links.memory': '{name} · Memory Books', 'links.failed': 'Не удалось проверить чаты.',
+        'links.note': 'Учитываются персонажи, персоны, глобальные лорбуки, лорбуки чатов и Memory Books.',
+        'links.kinds': 'Персонажи|Чаты|Персоны|Memory Books|Глобально', 'links.deleteAll': 'Удалить все', 'links.delete': 'Удалить',
+        'links.deleteTitle': 'Удаление несвязанных лорбуков', 'links.deleteConfirm': 'Удалить эти лорбуки ({count})? Это необратимо.',
+        'links.removed': 'Удалено лорбуков: {count}.', 'links.removeFailed': 'Не удалось удалить: {names}',
+        'world.title': 'Лорбуки: {name}', 'world.primary': 'Основной лорбук', 'world.extra': 'Дополнительные лорбуки',
+        'world.primaryHint': 'Экспортируется вместе с карточкой.',
+        'world.primaryMore': 'Привязан к персонажу как его собственный лорбук. При генерации ответов его записи используются вместе с глобальными лорбуками.',
+        'world.extraHint': 'Необязательно. Не сохраняются при экспорте карточки.',
+        'settings.cleanDeleteDesc': 'Предлагать удалить лорбуки персонажа в окне подтверждения удаления.',
+        'cleanDelete.book': 'Также удалить лорбук «{name}»', 'cleanDelete.shared': 'Лорбук «{name}» останется, он также используется: {users}',
+        'cleanDelete.done': 'Лорбук «{name}» удалён.', 'cleanDelete.failed': 'Не удалось удалить лорбук «{name}».',
         'compare.heading': 'Сравнение перед заменой',
         'compare.fields': 'Имя|Описание|Характер|Сценарий|Первое сообщение|Примеры диалогов|Системный промпт|Инструкции после истории|Заметки автора|Альтернативные приветствия',
         'compare.scope': 'Сравниваются текстовые поля и тексты приветствий. Изображения, лорбуки и метаданные не сравниваются.',
@@ -249,9 +303,9 @@ function getLocale() {
     return raw.startsWith('ru') ? 'ru' : 'en';
 }
 
-export function t(key) {
-    const lang = getLocale();
-    return I18N[lang]?.[key] ?? I18N.en[key] ?? key;
+export function t(key, vars) {
+    const text = I18N[getLocale()]?.[key] ?? I18N.en[key] ?? key;
+    return vars ? text.replace(/\{(\w+)\}/g, (match, name) => vars[name] ?? match) : text;
 }
 
 export function applyI18n(root) {

@@ -17,6 +17,8 @@ import { cleanupCompare, syncCompare } from './modules/card-compare.js';
 import { cleanupMessageControls, syncMessageControls } from './modules/message-controls.js';
 import { bindAvatarCrop, cleanupAvatarCrop, syncAvatarCropUI } from './modules/avatar-crop.js';
 import { syncFailureSound, cleanupFailureSound } from './modules/failure-sound.js';
+import { cleanupCleanDelete, syncCleanDelete } from './modules/clean-delete.js';
+import { cleanupLoreLinks, forgetChats, syncLoreLinks } from './modules/lore-links.js';
 import {
     bindDockRuntimeEvents,
     cleanupFloatingDock,
@@ -33,6 +35,8 @@ const EXTENSION_NAME = (() => {
 const TOGGLE_BINDINGS = Object.freeze([
     ['pt_failure_sound', 'failureSound', syncFailureSound],
     ['pt_compare', 'compareCards', syncCompare],
+    ['pt_clean_delete', 'cleanDelete', syncCleanDelete],
+    ['pt_lore_links', 'loreLinks', syncLoreLinks],
     ['pt_greetings', 'greetings', syncGreetings],
     ['pt_ooc_inject', 'oocInject', syncFloatingDock],
     ['pt_chat_controls', 'chatControls', syncFloatingDock],
@@ -190,9 +194,12 @@ function bindAppEvents() {
     };
 
     add('APP_READY', () => startSyncLoop());
+    for (const key of ['CHAT_CHANGED', 'CHAT_CREATED', 'CHAT_DELETED', 'GROUP_CHAT_CREATED', 'GROUP_CHAT_DELETED', 'CHARACTER_DELETED']) add(key, forgetChats);
     add('SETTINGS_UPDATED', () => {
         syncFailureSound();
         syncCompare();
+        syncCleanDelete();
+        syncLoreLinks();
         syncMessageControls();
         syncGreetings();
         syncSettingsControls();
@@ -209,6 +216,8 @@ async function syncAll() {
     const appReady = bindAppEvents();
     syncFailureSound();
     syncCompare();
+    const deleteOk = syncCleanDelete();
+    const linksOk = syncLoreLinks();
     syncMessageControls();
     const cropBound = bindAvatarCrop();
     syncGreetings();
@@ -218,7 +227,7 @@ async function syncAll() {
     syncPromptActions();
     const cropOk = syncAvatarCropUI();
     const settingsOk = await injectSettingsPanel();
-    return appReady && cropBound && dockReady && dockEvents && promptOk && cropOk && settingsOk;
+    return appReady && deleteOk && linksOk && cropBound && dockReady && dockEvents && promptOk && cropOk && settingsOk;
 }
 
 function startSyncLoop() {
@@ -251,6 +260,8 @@ export function cleanup() {
     cleanupFailureSound();
     cleanupGreetings();
     cleanupCompare();
+    cleanupCleanDelete();
+    cleanupLoreLinks();
     cleanupMessageControls();
     cleanupAvatarCrop();
     cleanupPromptMaximize();

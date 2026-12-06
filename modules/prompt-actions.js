@@ -92,7 +92,7 @@ async function activate(event) {
     } else if (action === 'delete') {
         const otherOrders = () => pm.serviceSettings.prompt_order.filter(list => list.order !== order && list.order.some(e => e.identifier === id)).length;
         const count = otherOrders(), name = source.name;
-        const message = document.createElement('div'); message.textContent = t('prompt.confirm').replace('{name}', () => name);
+        const message = document.createElement('div'); message.textContent = t('prompt.confirm', { name });
         if (count) { const note = document.createElement('p'); note.textContent = `${t('prompt.references')}: ${count}`; message.append(note); }
         const yes = await show(new ctx.Popup(message, ctx.POPUP_TYPE.CONFIRM, null, { okButton: t('prompt.delete'), cancelButton: ctx.translate('Cancel'), defaultResult: ctx.POPUP_RESULT.NEGATIVE }));
         if (yes !== ctx.POPUP_RESULT.AFFIRMATIVE || !valid() || source.name !== name || !pm.isPromptDeletionAllowed(source) || count !== otherOrders()) return;
