@@ -16,6 +16,8 @@ Compact UI and chat workflow tweaks for SillyTavern. Every feature can be toggle
 
 - **Replacement preview** — Review changed character text and greetings before replacing a card with a local PNG or JSON file.
 
+- **Advanced Definitions click-away** — Advanced Definitions closes when you click or tap outside it, like other panels. Toggle under **Editors**.
+
 - **Alternate Greetings** — Choose an opening when starting a character chat, swap it with First Message in the editor, or name, duplicate, and reorder alternates. Names travel with JSON and PNG cards.
 
 - **Adaptive Floating Dock** — Draggable, resizable floating window combining **OOC Inject** and **Message Actions** (shows either one, both with an adjustable split, or hides when disabled; supports shy icon mode).
@@ -25,10 +27,8 @@ Compact UI and chat workflow tweaks for SillyTavern. Every feature can be toggle
 - **Character Avatar Crop** — Lossless PNG crop dialog (`Free`, `1:1`, `2:3`, `3:4`, `4:5`, `5:4`, `4:3`) on upload and in-place re-cropping for existing avatars.
 - **Prompt Editor Maximize** — Adds an expand button next to the **Prompt** field in Prompt Manager.
 
-## Author
+## License & Credit
 
-aceenvw
+Licensed under [AGPL-3.0-or-later](./LICENSE). If you fork or redistribute Pocket Tweaks, please keep the copyright, license, and credit notices and link back to this project.
 
-## License
-
-AGPL-3.0-or-later
+> [Pocket Tweaks](https://github.com/aceeenvw/pocket-tweaks) — original work by **aceenvw**.

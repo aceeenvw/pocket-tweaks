@@ -18,6 +18,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     cleanDelete: true,
     loreLinks: true,
     greetings: true,
+    advancedClose: true,
     oocInject: true,
     chatControls: true,
     jumpToBottom: true,
@@ -108,6 +109,8 @@ const I18N = Object.freeze({
         'compare.current': 'Current', 'compare.incoming': 'Incoming', 'compare.replace': 'Replace card',
         'settings.greetings': 'Polish alternate greetings',
         'settings.greetingsDesc': 'Browse greetings by their opening lines and expand them to edit.',
+        'settings.advancedClose': 'Click away to close Advanced Definitions',
+        'settings.advancedCloseDesc': 'Close Advanced Definitions by clicking outside it, like other panels.',
         'greetings.expand': 'Expand all',
         'greetings.collapse': 'Collapse all',
         'greetings.empty': 'Empty greeting',
@@ -216,6 +219,8 @@ const I18N = Object.freeze({
         'compare.current': 'Сейчас', 'compare.incoming': 'После замены', 'compare.replace': 'Заменить карту',
         'settings.greetings': 'Удобный редактор приветствий',
         'settings.greetingsDesc': 'Просматривайте первые строки альтернативных приветствий и раскрывайте их для правки.',
+        'settings.advancedClose': 'Закрывать «Расширенное описание» кликом мимо',
+        'settings.advancedCloseDesc': 'Закрывать «Расширенное описание» кликом вне окна, как другие панели.',
         'greetings.expand': 'Развернуть все',
         'greetings.collapse': 'Свернуть все',
         'greetings.empty': 'Пустое приветствие',
@@ -347,6 +352,7 @@ export function getSettings() {
     s.failureSound = s.failureSound !== false;
     s.promptActions = s.promptActions !== false;
     s.greetings = s.greetings !== false;
+    s.advancedClose = s.advancedClose !== false;
     s.compareCards = s.compareCards !== false;
     s.avatarCrop = s.avatarCrop !== false;
     s.cropOnUpload = s.cropOnUpload !== false;

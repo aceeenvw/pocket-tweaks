@@ -46,7 +46,7 @@ function withOpenChat(ctx, saved) {
     return [...saved.filter(c => !isOpen(c)), { ...open, file_id: id, chat_metadata: ctx.chatMetadata }];
 }
 
-/** Who uses each lorebook, as lorebook → kind → names: characters, personas, the global list, chats and Memory Books. */
+/** Index of lorebook owners: lorebook → kind → names. */
 export function lorebookLinks(ctx, savedChats, exceptAvatar = '') {
     const links = new Map();
     const add = (name, kind, who) => {

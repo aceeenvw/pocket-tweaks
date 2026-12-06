@@ -1205,6 +1205,31 @@
 }
 
 @media (max-width: 768px), (pointer: coarse) {
+    /* Scroll the popup content so the cards can keep their natural height. */
+    .popup.pt-lore-popup[data-pt-scope] .popup-content {
+        display: block;
+        flex: 1 1 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .pt_lore_grid { flex: none; grid-template-columns: minmax(0, 1fr); overflow: visible; gap: 10px; }
+    .pt_lore_tile { padding: 12px 14px; }
+    .pt_lore_use { flex-wrap: wrap; }
+    .pt_lore_tile small { display: block; overflow: visible; }
+
+    .pt_lore_bar .pt_chips {
+        flex: 1 0 100%;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--pt-border);
+        border-radius: 10px;
+    }
+
+    .pt_lore_bar .pt_chip { flex: 1 1 0; min-height: 44px; border-radius: 7px; }
+    .pt_lore_bar .pt_chip:not(.is-active) { border-color: transparent; background: transparent; }
+    .pt_lore_bar input { min-height: 44px; }
+
     .pt_float_icon[data-pt-scope] {
         width: 40px;
         height: 40px;

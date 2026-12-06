@@ -19,6 +19,7 @@ import { bindAvatarCrop, cleanupAvatarCrop, syncAvatarCropUI } from './modules/a
 import { syncFailureSound, cleanupFailureSound } from './modules/failure-sound.js';
 import { cleanupCleanDelete, syncCleanDelete } from './modules/clean-delete.js';
 import { cleanupLoreLinks, forgetChats, syncLoreLinks } from './modules/lore-links.js';
+import { cleanupAdvancedClose, syncAdvancedClose } from './modules/advanced-close.js';
 import {
     bindDockRuntimeEvents,
     cleanupFloatingDock,
@@ -38,6 +39,7 @@ const TOGGLE_BINDINGS = Object.freeze([
     ['pt_clean_delete', 'cleanDelete', syncCleanDelete],
     ['pt_lore_links', 'loreLinks', syncLoreLinks],
     ['pt_greetings', 'greetings', syncGreetings],
+    ['pt_advanced_close', 'advancedClose', syncAdvancedClose],
     ['pt_ooc_inject', 'oocInject', syncFloatingDock],
     ['pt_chat_controls', 'chatControls', syncFloatingDock],
     ['pt_dock_shy', 'dockShy', syncFloatingDock],
@@ -202,6 +204,7 @@ function bindAppEvents() {
         syncLoreLinks();
         syncMessageControls();
         syncGreetings();
+        syncAdvancedClose();
         syncSettingsControls();
         syncFloatingDock();
         syncAvatarCropUI();
@@ -221,6 +224,7 @@ async function syncAll() {
     syncMessageControls();
     const cropBound = bindAvatarCrop();
     syncGreetings();
+    syncAdvancedClose();
     const dockReady = enableFloatingDock();
     const dockEvents = bindDockRuntimeEvents();
     const promptOk = syncPromptMaximize();
@@ -259,6 +263,7 @@ export function cleanup() {
     cleanupFloatingDock();
     cleanupFailureSound();
     cleanupGreetings();
+    cleanupAdvancedClose();
     cleanupCompare();
     cleanupCleanDelete();
     cleanupLoreLinks();
