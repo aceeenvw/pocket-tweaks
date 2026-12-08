@@ -79,7 +79,7 @@ export function themePopup(dlg, extraClass) {
 const I18N = Object.freeze({
     en: {
         'settings.failureSound': 'Generation error sound',
-        'settings.failureSoundDesc': 'Play a soft chime when a chat reply, draft upgrade, or inline image fails.',
+        'settings.failureSoundDesc': 'Play a soft chime when Draft Upgrader or Image Generation (made by ace!) fails. Silent without them.',
         'settings.compare': 'Preview card replacements',
         'settings.compareDesc': 'Compare character text before replacing a card from PNG or JSON.',
         'settings.cleanDelete': 'Clean character delete',
@@ -189,7 +189,7 @@ const I18N = Object.freeze({
     },
     ru: {
         'settings.failureSound': 'Звук ошибки генерации',
-        'settings.failureSoundDesc': 'Тихий сигнал при ошибке генерации ответа, улучшения черновика или создания изображения в чате.',
+        'settings.failureSoundDesc': 'Тихий сигнал при ошибке Draft Upgrader или Image Generation (сделано ace!). Без них звук не играет.',
         'settings.compare': 'Сравнение перед заменой карты',
         'settings.compareDesc': 'Сравнивать текст персонажа перед заменой карты из PNG или JSON.',
         'settings.cleanDelete': 'Чистое удаление персонажа',
@@ -303,9 +303,15 @@ export function getContext() {
     return globalThis.SillyTavern?.getContext?.() ?? null;
 }
 
+let locale;
+
 function getLocale() {
-    const raw = String(getContext()?.getCurrentLocale?.() || document.documentElement.lang || 'en').toLowerCase();
-    return raw.startsWith('ru') ? 'ru' : 'en';
+    if (locale) return locale;
+    const ctx = getContext();
+    const raw = String(ctx?.getCurrentLocale?.() || document.documentElement.lang || 'en').toLowerCase();
+    const next = raw.startsWith('ru') ? 'ru' : 'en';
+    if (ctx) locale = next;
+    return next;
 }
 
 export function t(key, vars) {
@@ -321,8 +327,7 @@ export function applyI18n(root) {
     });
 }
 
-export function getSettings() {
-    const ctx = getContext();
+export function getSettings(ctx = getContext()) {
     const store = ctx?.extensionSettings;
     if (!store) return { ...DEFAULT_SETTINGS };
     if (!store[SETTINGS_KEY] || typeof store[SETTINGS_KEY] !== 'object') {

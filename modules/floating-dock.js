@@ -155,8 +155,7 @@ function savePanelGeom() {
     if (panelGeom) writeLocalJson(PANEL_STORE_KEY, panelGeom);
 }
 
-function getDockMode() {
-    const s = getSettings();
+function getDockMode(s = getSettings()) {
     if (s.oocInject && s.chatControls) return 'both';
     if (s.oocInject) return 'ooc';
     if (s.chatControls) return 'actions';
@@ -616,7 +615,7 @@ function reconcileOoc() {
 function syncDockStructure() {
     if (!ui.panel) return;
     const s = getSettings();
-    const mode = getDockMode();
+    const mode = getDockMode(s);
     ui.panel.dataset.dockMode = mode;
 
     const fabGlyphMode = s.oocInject ? 'ooc' : 'actions';
@@ -781,9 +780,10 @@ function bindChatElement() {
 function updateDockLayout(refreshActions = true) {
     if (!running || !ui.fab) return;
     bindChatElement();
-    const s = getSettings();
-    const mode = getDockMode();
-    const current = getChatState();
+    const ctx = getContext();
+    const s = getSettings(ctx);
+    const mode = getDockMode(s);
+    const current = getChatState(ctx);
     const chatRect = chatEl?.getBoundingClientRect();
     const vp = viewportRect(8);
 
@@ -816,8 +816,6 @@ function updateDockLayout(refreshActions = true) {
         if (!ui.panel.hidden) setDockOpen(false);
         return;
     }
-
-    syncDockStructure();
 
     if (activeGesture?.mode !== 'fab') {
         let fx;
@@ -1081,7 +1079,7 @@ function bindDockDomEvents() {
     window.visualViewport?.addEventListener('scroll', scheduleLayout, { passive: true, signal: sig });
 }
 
-export function bindDockRuntimeEvents() {
+function bindDockRuntimeEvents() {
     if (eventDisposers.length > 0) return true;
     const ctx = getContext();
     const ev = ctx?.eventSource;
@@ -1126,11 +1124,17 @@ export function bindDockRuntimeEvents() {
 }
 
 export function syncFloatingDock() {
-    if (!running) return false;
+    const s = getSettings();
+    if (!s.oocInject && !s.chatControls && !s.jumpToBottom) {
+        if (running) cleanupFloatingDock();
+        return true;
+    }
+    if (!running && !startFloatingDock()) return false;
+    const bound = bindDockRuntimeEvents();
     syncDockStructure();
     reconcileOoc();
     updateDockLayout();
-    return true;
+    return bound;
 }
 
 export function resetDockGeometry() {
@@ -1147,12 +1151,7 @@ export function resetDockGeometry() {
     }
 }
 
-export function enableFloatingDock() {
-    if (running) {
-        bindDockRuntimeEvents();
-        syncFloatingDock();
-        return true;
-    }
+function startFloatingDock() {
     if (!document.body) return false;
     running = true;
     domController = new AbortController();
@@ -1162,8 +1161,6 @@ export function enableFloatingDock() {
         resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleLayout) : null;
         chatObserver = new MutationObserver(scheduleDockUpdate);
         bindDockDomEvents();
-        bindDockRuntimeEvents();
-        syncFloatingDock();
         return true;
     } catch (err) {
         cleanupFloatingDock();

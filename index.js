@@ -20,13 +20,7 @@ import { syncFailureSound, cleanupFailureSound } from './modules/failure-sound.j
 import { cleanupCleanDelete, syncCleanDelete } from './modules/clean-delete.js';
 import { cleanupLoreLinks, forgetChats, syncLoreLinks } from './modules/lore-links.js';
 import { cleanupAdvancedClose, syncAdvancedClose } from './modules/advanced-close.js';
-import {
-    bindDockRuntimeEvents,
-    cleanupFloatingDock,
-    enableFloatingDock,
-    resetDockGeometry,
-    syncFloatingDock,
-} from './modules/floating-dock.js';
+import { cleanupFloatingDock, resetDockGeometry, syncFloatingDock } from './modules/floating-dock.js';
 
 const EXTENSION_NAME = (() => {
     const m = String(import.meta.url).match(/\/scripts\/extensions\/(.+)\/[^/]+$/);
@@ -71,7 +65,8 @@ function findHostItem(host, selector) {
 function placeSettings() {
     if (!settingsElement) return;
     const host = document.getElementById('extensions_settings') || document.getElementById('extensions_settings2');
-    if (!host) return;
+    // Moved elsewhere by the user or another script: leave it there.
+    if (!host || (settingsElement.isConnected && settingsElement.parentElement !== host)) return;
 
     const persona = findHostItem(host, '.persona-manager-settings');
     const iig = findHostItem(host, '.iig-settings');
@@ -195,7 +190,12 @@ function bindAppEvents() {
         appDisposers.push(() => ev.removeListener?.(name, fn));
     };
 
-    add('APP_READY', () => startSyncLoop());
+    // APP_READY replays inside on() once the app is up; that pass is already running.
+    let binding = true;
+    add('APP_READY', () => {
+        if (!binding) startSyncLoop();
+    });
+    binding = false;
     for (const key of ['CHAT_CHANGED', 'CHAT_CREATED', 'CHAT_DELETED', 'GROUP_CHAT_CREATED', 'GROUP_CHAT_DELETED', 'CHARACTER_DELETED']) add(key, forgetChats);
     add('SETTINGS_UPDATED', () => {
         syncFailureSound();
@@ -225,13 +225,12 @@ async function syncAll() {
     const cropBound = bindAvatarCrop();
     syncGreetings();
     syncAdvancedClose();
-    const dockReady = enableFloatingDock();
-    const dockEvents = bindDockRuntimeEvents();
+    const dockReady = syncFloatingDock();
     const promptOk = syncPromptMaximize();
     syncPromptActions();
     const cropOk = syncAvatarCropUI();
     const settingsOk = await injectSettingsPanel();
-    return appReady && deleteOk && linksOk && cropBound && dockReady && dockEvents && promptOk && cropOk && settingsOk;
+    return appReady && deleteOk && linksOk && cropBound && dockReady && promptOk && cropOk && settingsOk;
 }
 
 function startSyncLoop() {
